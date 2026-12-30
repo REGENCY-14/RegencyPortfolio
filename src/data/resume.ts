@@ -50,10 +50,10 @@ export const RESUME = {
 
   experience: [
     {
-      company: "Amalitech",
+      company: "AmaliTech",
       location: "Kumasi, Ghana",
       role: "QA Developer",
-      period: "November 2025 – Present",
+      period: "November 2025 – November 2026 · 1 year",
       bullets: [
         "Designed and executed manual and automated test cases based on user stories and acceptance criteria",
         "Performed functional and regression testing to ensure application stability and quality",

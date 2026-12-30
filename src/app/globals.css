@@ -1,148 +1,596 @@
 @import "tailwindcss";
-
-/*
- * Design tokens — reverse-engineered from https://froontend.framer.website/
- * (visual/interaction reference only, no Figma file for this rebuild).
- * Tailwind v4 reads custom theme values straight from this @theme block:
- * `bg-background`, `bg-surface`, `border-hairline`, `text-primary`,
- * `text-muted`, `text-accent-glow`, `rounded-card`, etc.
- */
+@font-face {
+  font-family: Inter;
+  src: url(/inter.woff2) format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+}
 @theme {
-  /* surfaces (dark — the default theme) */
-  --color-background: #0a0a0a;
-  --color-surface: #141414;
-  --color-hairline: #232323;
-
-  /* text */
-  --color-primary: #f5f4f1;
-  --color-muted: #a8a8a6;
-
-  /* the one spot of color on the whole site — hero glow only */
-  --color-accent-glow: #c9773f;
-
-  /* radii */
-  --radius-card: 20px;
-  --radius-card-sm: 12px;
-
-  /* fonts (wired to next/font variables in layout.tsx). One typeface
-     site-wide, no serif pairing — `font-display` is kept as a utility
-     name (rather than touching every heading's className) but now just
-     mirrors `font-sans`. */
-  --font-sans: var(--font-jakarta), system-ui, sans-serif;
+  --font-sans: Inter, Arial, sans-serif;
   --font-display: var(--font-sans);
-
-  --container-page: 1280px;
+  --container-page: 960px;
+  --radius-card: 24px;
+  --color-primary: #f4f8ff;
+  --color-background: #0a111e;
+  --color-muted: #becbde;
+  --color-surface: #182435;
+  --color-hairline: #ffffff32;
 }
-
-/* Dark-theme-only tokens that aren't part of the @theme block above
-   (they don't need their own Tailwind utilities, just to exist as CSS
-   variables — the chrome CTA gradient and HeroBackdrop's stripe color). */
 :root {
-  --color-chrome-from: #efefef;
-  --color-chrome-to: #c7c7c7;
-  --color-chrome-text: #0a0a0a;
-  --color-stripe: 245, 244, 241;
+  color-scheme: dark;
+  --blue: #84baff;
+  --sky: #182c46;
+  --frost: #ffffff0d;
 }
-
-/*
- * Light theme — same near-monochrome restraint, inverted. Applied via
- * `data-theme="light"` on <html> (see ThemeToggle.tsx / the anti-FOUC
- * script in layout.tsx), overriding the @theme values above at runtime
- * so every `bg-background`/`text-primary`/etc. utility site-wide just
- * repaints — nothing else has to know a theme exists.
- */
 :root[data-theme="light"] {
-  --color-background: #faf9f7;
-  --color-surface: #f0efec;
-  --color-hairline: #dedcd7;
-  --color-primary: #14140f;
-  --color-muted: #5f5e58;
-
-  /* Deepened slightly so the glow still reads as warm accent rather than
-     a wash on a light background. */
-  --color-accent-glow: #b8642c;
-
-  /* The chrome CTA needs to invert too, so it keeps popping against
-     whichever background is behind it — see the .btn-chrome rule below. */
-  --color-chrome-from: #2a2a26;
-  --color-chrome-to: #0a0a0a;
-  --color-chrome-text: #faf9f7;
-
-  /* HeroBackdrop's fluted stripe texture — a light stripe reads on dark,
-     a dark stripe on light. */
-  --color-stripe: 20, 20, 15;
+  color-scheme: light;
+  --color-primary: #080e16;
+  --color-background: #eff6ff;
+  --color-muted: #404956;
+  --color-surface: #fff;
+  --color-hairline: #30456238;
+  --blue: #034ada;
+  --sky: #dcebfd;
+  --frost: #ffffff55;
 }
-
-* {
-  box-sizing: border-box;
-}
-
-/*
- * No `height: 100%` on html/body here. That pattern (chained through a
- * flex-column body) resolves to a *definite* one-viewport-tall box the
- * moment any ancestor has a definite height, and overflowing content only
- * paints past it visually — it doesn't grow the box. position: sticky's
- * containing block is that box, though, so the sticky header would detach
- * and scroll away the instant the page got taller than one screen. `body`
- * gets `min-h-screen` (a real viewport unit, not a %-of-ancestor chain) in
- * layout.tsx instead, which has no such ceiling.
- */
-
 body {
-  background: var(--color-background);
+  background: radial-gradient(
+      ellipse at 50% 56%,
+      var(--color-background) 25%,
+      var(--sky)
+    )
+    fixed;
   color: var(--color-primary);
   font-family: var(--font-sans);
-  transition: background-color 0.3s ease, color 0.3s ease;
 }
-
-::selection {
-  background: var(--color-accent-glow);
-  color: var(--color-background);
+a,
+button,
+summary {
+  cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
 }
-
-/* Glossy chrome pill CTA — the one non-monochrome, non-glow surface. Kept as
-   a plain CSS gradient (not a Tailwind color token, since it's a two-stop
-   gradient, not a flat color) so every CTA button shares the exact same
-   sheen instead of each component rolling its own. Inverts per theme (see
-   --color-chrome-* above) so it keeps popping against either background. */
+a:hover,
+button:hover,
+summary:hover,
+.blue {
+  color: var(--blue);
+}
+.blue:hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+:focus-visible {
+  outline: 3px solid var(--blue);
+  outline-offset: 3px;
+}
+.theme-icon-sun,
+[data-theme="light"] .theme-icon-moon {
+  display: none;
+}
+[data-theme="light"] .theme-icon-sun {
+  display: block;
+}
 .btn-chrome {
-  background: linear-gradient(180deg, var(--color-chrome-from) 0%, var(--color-chrome-to) 100%);
-  color: var(--color-chrome-text);
+  background: #084ee7;
+  color: white;
 }
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+.btn-chrome:hover {
+  background: #003cc4;
+  color: white;
+}
+.mast,
+.mast nav,
+.brand {
+  display: flex;
+  align-items: center;
+}
+.mast {
+  width: min(90%, 1440px);
+  height: 76px;
+  margin: auto;
+  flex: none;
+  gap: 24px;
+  font-size: 17px;
+}
+.brand {
+  margin-right: auto;
+  gap: 20px;
+  font-weight: 500;
+}
+.brand i {
+  font:
+    italic 38px Georgia,
+    serif;
+  letter-spacing: -0.16em;
+  padding-right: 6px;
+}
+.brand i span {
+  display: inline-block;
+  transform: translateY(6px);
+}
+.mast nav {
+  gap: clamp(24px, 4vw, 72px);
+  padding-right: 32px;
+  border-right: 1px solid var(--color-hairline);
+}
+.open {
+  display: none;
+}
+dialog {
+  margin: auto auto 0;
+  background: var(--color-background);
+  color: inherit;
+  width: 100%;
+  max-width: none;
+  padding: 26px;
+  border-radius: 26px 26px 0 0;
+}
+dialog::backdrop {
+  background: #06152970;
+}
+dialog button {
+  float: right;
+}
+dialog a {
+  display: block;
+  font-size: 24px;
+  padding: 10px 0;
+  width: 70%;
+}
+.showcase,
+.case {
+  text-align: center;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+}
+.showcase {
+  min-height: calc(100svh - 76px);
+  justify-content: space-evenly;
+  gap: 22px;
+  padding: 10px 0 16px;
+}
+h1,
+.chapters h2,
+.case h2,
+footer > a {
+  font-size: clamp(48px, 6.6vw, 102px);
+  font-weight: 300;
+  letter-spacing: -0.065em;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+.showcase h1 {
+  font-size: clamp(44px, min(7vw, 9svh), 110px);
+}
+.showcase p,
+.case p,
+.cv h1 + p {
+  font-size: clamp(19px, min(2vw, 3svh), 30px);
+  margin-top: 12px;
+  color: var(--color-muted);
+  font-weight: 380;
+}
+.showcase h2 {
+  text-transform: uppercase;
+  letter-spacing: 0.26em;
+  font-size: clamp(21px, 3.2svh, 36px);
+  margin-bottom: 5px;
+}
+.showcase .blue,
+.case .blue {
+  font-size: clamp(17px, 2.2svh, 22px);
+}
+.stage {
+  width: min(85vw, 80svh, 960px);
+  aspect-ratio: 2;
+  position: relative;
+  container-type: inline-size;
+  animation: arrive 0.65s ease-out;
+}
+.stage:after {
+  content: "";
+  position: absolute;
+  bottom: -3%;
+  left: 4%;
+  width: 90%;
+  height: 8%;
+  background: radial-gradient(ellipse, #10223c66, transparent 68%);
+  filter: blur(0.8cqw);
+}
+.stage > div {
+  position: absolute;
+  width: 68%;
+  height: 84%;
+  top: 7%;
+  border-radius: 4cqw;
+  transform: perspective(155cqw) rotateY(-27deg) rotateZ(-7deg) skewX(-14deg);
+  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  box-shadow:
+    inset 0 0 0 0.14cqw #fff,
+    0.26cqw 0 #8c9aa6,
+    0.42cqw 0 #f9ffff,
+    0.65cqw 0.08cqw #657482,
+    0.9cqw 0.1cqw #bdc9d4,
+    1cqw 0.14cqw #596577,
+    1.2cqw 2cqw 3cqw #091e391f;
+}
+.metal {
+  left: 28%;
+  background:
+    repeating-linear-gradient(0deg, #fff2 0px, transparent 1px 3px),
+    linear-gradient(
+      115deg,
+      #8895a3,
+      #fdfdfd 36%,
+      #909daa 72%,
+      #fefefe 84%,
+      #909ca9
+    );
+}
+.glass {
+  left: 13%;
+  backdrop-filter: blur(9px);
+  background: linear-gradient(130deg, #ffffff80, #adcde666 65%, #43658099);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-direction: column;
+  gap: 2cqw;
+  padding-right: 3cqw;
+  color: #ffffffeb;
+}
+.glass svg {
+  width: 8cqw;
+  height: 8cqw;
+  padding: 1cqw;
+  border: 0.15cqw solid;
+  border-radius: 2cqw;
+  stroke-width: 1.2;
+}
+.glass span {
+  height: 0.32cqw;
+  background: currentColor;
+  width: 8cqw;
+  box-shadow:
+    0 0.8cqw #fff9,
+    0 -0.8cqw #fff9;
+}
+.screen {
+  left: -1%;
+  background: linear-gradient(120deg, #737c83, #fff, #616571, #fff);
+  padding: 0.6cqw;
+  overflow: hidden;
+}
+.screen img {
+  width: 100%;
+  height: 100%;
+  border-radius: 3.5cqw;
+  border: 0.65cqw solid #101116;
+}
+.screen:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    118deg,
+    #fff1,
+    transparent 28%,
+    #fff2 42%,
+    transparent 42.3%
+  );
+}
+@media (hover: hover) {
+  .stage:hover .screen {
+    translate: -3% -2%;
   }
-  body {
-    transition: none;
+  .stage:hover .metal {
+    translate: 3% 2%;
   }
 }
-
-/* ThemeToggle's sun/moon crossfade — pure CSS, keyed off data-theme on
-   <html>, so the two icons stay in sync with no JS state at all (see
-   ThemeToggle.tsx). */
-.theme-icon {
-  transition: opacity 0.25s ease, transform 0.25s ease;
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
 }
-.theme-icon-sun {
-  opacity: 0;
-  transform: scale(0.5) rotate(-90deg);
+.dock {
+  display: flex;
+  max-width: 94%;
+  border: 1px solid #ffffff88;
+  background: var(--frost);
+  border-radius: 36px;
+  box-shadow:
+    0 12px 28px #203f671c,
+    inset 0 1px 2px #ffffff7d;
+  padding: 7px;
 }
-.theme-icon-moon {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
+.dock button {
+  display: grid;
+  place-items: center;
+  gap: 5px;
+  width: clamp(70px, 10vw, 132px);
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 28px;
+  padding: 5px 0;
+  position: relative;
 }
-:root[data-theme="light"] .theme-icon-sun {
-  opacity: 1;
-  transform: scale(1) rotate(0deg);
+.dock button + button:before {
+  content: "";
+  position: absolute;
+  left: 0;
+  height: 45%;
+  border-left: 1px solid var(--color-hairline);
 }
-:root[data-theme="light"] .theme-icon-moon {
-  opacity: 0;
-  transform: scale(0.5) rotate(90deg);
+.dock svg {
+  width: 34px;
+  height: 34px;
+  padding: 5px;
+  stroke-width: 2.2;
+  border-radius: 10px;
+  transition: transform 0.25s;
+  color: #efbd66;
+  background: linear-gradient(130deg, #343536, #090a0c);
+}
+.dock button:nth-child(2) svg {
+  background: linear-gradient(135deg, #ffb85f, #9c4000);
+  color: white;
+}
+.dock button:nth-child(3) svg {
+  background: linear-gradient(135deg, #bdabfa, #4e39ab);
+  color: white;
+}
+.dock button:last-child svg {
+  background: linear-gradient(135deg, #52dec9, #006a77);
+  color: white;
+}
+.dock button:hover svg {
+  transform: translateY(-4px);
+}
+.dock [aria-pressed="true"] {
+  background: var(--color-surface);
+  box-shadow: 0 3px 12px #132d4c15;
+  color: var(--blue);
+}
+.chapters,
+.cv {
+  width: min(90%, 1060px);
+  margin: auto;
+}
+.chapters section {
+  padding: clamp(48px, 7vw, 112px) 0;
+  border-top: 1px solid var(--color-hairline);
+}
+.chapters {
+  margin-top: 70px;
+}
+.chapters h2,
+.case h2 {
+  font-size: clamp(38px, 4.5vw, 66px);
+  margin-bottom: 32px;
+}
+.chapters p,
+.trio,
+.case h2 + p {
+  color: var(--color-muted);
+  line-height: 1.65;
+  font-size: 18px;
+  max-width: 720px;
+  margin-bottom: 24px;
+}
+#mission p {
+  font-size: clamp(22px, 2.4vw, 34px);
+  line-height: 1.38;
+  letter-spacing: -0.03em;
+  max-width: 920px;
+}
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+  max-width: none;
+  margin: 44px 0 0;
+  font-size: 16px;
+}
+.trio strong,
+.trio h3 {
+  display: block;
+  font-weight: 400;
+  font-size: 24px;
+  letter-spacing: -0.04em;
+  color: var(--color-primary);
+}
+.trio strong {
+  font-size: 54px;
+}
+.line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 0;
+  border-top: 1px solid var(--color-hairline);
+  font-size: clamp(21px, 2.4vw, 34px);
+  letter-spacing: -0.04em;
+}
+.line span,
+summary:after {
+  color: var(--blue);
+}
+summary.line {
+  font-size: clamp(18px, 2vw, 26px);
+}
+summary:after {
+  content: "+";
+}
+details[open] summary:after {
+  content: "−";
+}
+.chapters .tools {
+  margin: 24px 0 0;
+  max-width: none;
+  white-space: pre-wrap;
+  font-size: 16px;
+}
+footer {
+  text-align: center;
+  border-top: 1px solid var(--color-hairline);
+  padding: 84px 16px;
+}
+footer p {
+  margin: 18px 0 36px;
+  color: var(--color-muted);
+  overflow-wrap: anywhere;
+}
+.case {
+  padding: 52px 5% 64px;
+}
+.case .stage {
+  margin: 48px auto;
+}
+.case h2 {
+  margin-bottom: 0;
+  font-size: clamp(30px, 3.6vw, 52px);
+}
+blockquote {
+  margin-top: 60px;
+  padding: 32px;
+  border-radius: 24px;
+  background: var(--frost);
+  font-size: 22px;
+  letter-spacing: -0.025em;
+}
+cite {
+  display: block;
+  margin-top: 16px;
+  color: var(--color-muted);
+  font-size: 15px;
+}
+.cv {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 80px 0;
+}
+.cv h1 {
+  font-size: clamp(40px, 6vw, 80px);
+}
+.paper {
+  width: 28%;
+  aspect-ratio: 0.82;
+  background: linear-gradient(135deg, #ffffff80, #7ca5c355, #fff6);
+  box-shadow:
+    inset 3px 3px 6px white,
+    inset -3px -3px 7px #63819d,
+    0 22px 22px #23406024;
+  border-radius: 14%;
+  transform: perspective(700px) rotateY(-24deg) rotateZ(-6deg);
+  padding: 5% 4%;
+  color: white;
+  text-shadow: 0 1px 4px #41668e88;
+  font-size: clamp(22px, 4vw, 54px);
+}
+.paper hr {
+  margin-top: 12%;
+  border-width: 3px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px #41668e55;
+}
+main > section.border-t h1,
+main > section.px-4 h2 {
+  font-weight: 350;
+  letter-spacing: -0.05em;
+}
+main > section.px-4 h2 {
+  font-size: 32px;
+  line-height: 1.15;
+}
+main > section.border-t h1 {
+  font-size: clamp(42px, 6vw, 76px);
+}
+@media (max-width: 720px) {
+  .mast {
+    height: 64px;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .mast nav {
+    display: none;
+  }
+  .open {
+    display: block;
+  }
+  .brand {
+    gap: 14px;
+  }
+  .brand i {
+    font-size: 30px;
+  }
+  .showcase {
+    min-height: calc(100svh - 64px);
+    padding: 28px 0;
+    gap: 24px;
+  }
+  .showcase h1 {
+    font-size: clamp(42px, 12vw, 64px);
+    max-width: 8em;
+  }
+  .stage {
+    width: 94vw;
+  }
+  .dock {
+    width: min(94vw, 394px);
+    border-radius: 31px;
+  }
+  .dock button {
+    flex: 1;
+    min-width: 0;
+    font-size: 12px;
+  }
+  .trio {
+    grid-template-columns: 1fr;
+    gap: 22px;
+  }
+  .trio strong {
+    font-size: 40px;
+  }
+  .cv {
+    flex-direction: column;
+    text-align: center;
+    gap: 38px;
+    padding: 48px 0;
+  }
+  .cv .flex {
+    justify-content: center;
+  }
+  .paper {
+    width: 40%;
+    padding: 7% 5%;
+  }
+  .case {
+    padding: 36px 0 56px;
+  }
+  .case p,
+  .case h2,
+  .case h1 {
+    padding-inline: 16px;
+  }
+  .case h2 + p {
+    font-size: 16px;
+  }
+  blockquote {
+    font-size: 18px;
+    padding: 20px;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .theme-icon {
-    transition: none;
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
   }
 }
