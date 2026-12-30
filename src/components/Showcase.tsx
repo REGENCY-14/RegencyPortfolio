@@ -1,11 +1,43 @@
 "use client";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { WORK_PROJECTS } from "@/data/work";
 import { Display, marks } from "./Display";
 
 export function Showcase() {
-  const [index, select] = useState(0);
+  const [index, setIndex] = useState(0);
+  const [selected, select] = useState(0);
+  const preview = useRef<HTMLAnchorElement>(null);
+  const folding = selected !== index;
+
+  useEffect(() => {
+    if (!folding) return;
+    const image = new Image();
+    image.src = WORK_PROJECTS[selected].image!;
+    let cancelled = false;
+    // Wait for both the panel movement and the next screenshot.
+    const stage = preview.current?.querySelector(".stage");
+    const closing = stage
+      ?.getAnimations()
+      .find(
+        (motion) =>
+          "transitionProperty" in motion &&
+          motion.transitionProperty === "--fold",
+      );
+    Promise.allSettled([image.decode(), closing?.finished]).then(() => {
+      if (!cancelled) setIndex(selected);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [folding, selected]);
+
+  function choose(next: number) {
+    select(next);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setIndex(next);
+    }
+  }
   const project = WORK_PROJECTS[index];
   const href = "/work/" + project.slug;
   return (
@@ -16,9 +48,10 @@ export function Showcase() {
       <Link
         href={href}
         aria-label={"Explore " + project.name}
-        key={project.slug}
+        ref={preview}
+        data-folding={folding}
       >
-        <Display project={project} index={index} />
+        <Display project={project} index={index} slides={WORK_PROJECTS} />
       </Link>
       <div aria-live="polite">
         <h3>{project.name}</h3>
@@ -32,8 +65,8 @@ export function Showcase() {
           return (
             <button
               key={p.slug}
-              aria-pressed={index === i}
-              onClick={() => select(i)}
+              aria-pressed={selected === i}
+              onClick={() => choose(i)}
             >
               <Mark />
               {i === 1 ? "Mukalim" : p.name}

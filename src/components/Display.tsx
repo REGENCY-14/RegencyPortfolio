@@ -18,9 +18,11 @@ export const marks = [ChartNoAxesCombined, ShoppingCart, Globe, MessagesSquare];
 export function Display({
   project,
   index,
+  slides,
 }: {
   project: WorkProject;
   index: number;
+  slides?: WorkProject[];
 }) {
   const ref = useLayerMotion("project");
   const Mark = marks[index];
@@ -34,14 +36,18 @@ export function Display({
         <Secondary />
       </div>
       <div className="screen">
-        <Image
-          src={project.image!}
-          alt={project.name + " homepage"}
-          width={1440}
-          height={900}
-          unoptimized
-          loading="eager"
-        />
+        {(slides ?? [project]).map((slide) => (
+          <Image
+            key={slide.slug}
+            src={slide.image!}
+            alt={slide.name + " homepage"}
+            aria-hidden={slide.slug !== project.slug}
+            width={1440}
+            height={900}
+            unoptimized
+            loading="eager"
+          />
+        ))}
       </div>
     </div>
   );
