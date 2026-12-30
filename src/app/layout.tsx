@@ -62,7 +62,10 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(PERSON_JSON_LD) }}
         />
       </head>
-      <body className="min-h-screen flex flex-col bg-background text-primary">
+      <body
+        id="top"
+        className="min-h-screen flex flex-col bg-background text-primary"
+      >
         {children}
       </body>
     </html>

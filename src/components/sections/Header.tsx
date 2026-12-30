@@ -8,6 +8,7 @@ export function Header() {
   const menu = useRef<HTMLDialogElement>(null);
   const links = (
     <>
+      <Link href="/#mission">About</Link>
       <Link href="/#work">Work</Link>
       <Link href="/resume">Resume</Link>
       <Link className="blue" href="#contact">
@@ -16,8 +17,8 @@ export function Header() {
     </>
   );
   return (
-    <header id="top" className="mast">
-      <Link className="brand" href="/">
+    <header className="mast">
+      <Link className="brand" href="/#top">
         <i>
           O<span>Z</span>
         </i>{" "}

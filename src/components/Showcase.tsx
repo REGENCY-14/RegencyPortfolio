@@ -11,8 +11,7 @@ export function Showcase() {
   return (
     <section id="work" className="showcase">
       <div>
-        <h1>Built. Tested. Shipped.</h1>
-        <p>Frontend & QA Engineer</p>
+        <h2 className="work-title">Built. Tested. Shipped.</h2>
       </div>
       <Link
         href={href}
@@ -22,7 +21,7 @@ export function Showcase() {
         <Display project={project} index={index} />
       </Link>
       <div aria-live="polite">
-        <h2>{project.name}</h2>
+        <h3>{project.name}</h3>
         <Link href={href} className="blue">
           View case study ↗
         </Link>

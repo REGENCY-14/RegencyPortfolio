@@ -1,3 +1,4 @@
+import { ArrowDown, CodeXml, CircleCheck } from "lucide-react";
 import Link from "next/link";
 import { Header } from "@/components/sections/Header";
 import { FooterCta } from "@/components/sections/FooterCta";
@@ -14,18 +15,41 @@ export default function Home() {
     <>
       <Header />
       <main>
+        <section className="intro" id="mission">
+          <div>
+            <p className="role">Frontend & QA Engineer</p>
+            <h1>
+              Hi, I’m <br />
+              Osman Zakaria.
+            </h1>
+            <p className="bio">
+              I build web interfaces and test the details that matter, from the
+              numbers on an investment chart to the last item in stock at
+              checkout.
+            </p>
+            <div className="actions">
+              <a href="#work">
+                Explore my work <ArrowDown size={17} />
+              </a>
+              <Link href="/resume">My resume ↗</Link>
+            </div>
+          </div>
+          <div className="signature" aria-hidden="true">
+            <div className="alloy" />
+            <div className="sapphire" />
+            <div className="lens">
+              <CodeXml />
+              <i>
+                O<span>Z</span>
+              </i>
+              <CircleCheck />
+            </div>
+          </div>
+        </section>
         <Showcase />
         <div className="chapters">
-          <section id="mission">
-            <h2>Behind the interface.</h2>
-            <p>
-              I’m Osman Zakaria. I build frontends and test the paths people
-              depend on, from checking a portfolio balance to buying the last
-              item in stock.
-            </p>
-            <Link className="blue" href="/resume">
-              Read my resume ↗
-            </Link>
+          <section>
+            <h2>By the numbers.</h2>
             <div className="trio">
               {STATS.map((s) => (
                 <div key={s.label}>
