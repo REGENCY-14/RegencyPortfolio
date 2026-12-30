@@ -1,3 +1,6 @@
+"use client";
+
+import { useLayerMotion } from "@/hooks/useLayerMotion";
 import Image from "next/image";
 import {
   ChartNoAxesCombined,
@@ -19,10 +22,11 @@ export function Display({
   project: WorkProject;
   index: number;
 }) {
+  const ref = useLayerMotion("project");
   const Mark = marks[index];
   const Secondary = [ChartPie, Package, Layers, CheckCheck][index];
   return (
-    <div className="stage">
+    <div ref={ref} className="stage">
       <div className="metal" />
       <div className="glass" aria-hidden>
         <Mark />

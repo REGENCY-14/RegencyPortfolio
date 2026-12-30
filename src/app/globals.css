@@ -283,8 +283,12 @@ footer > a {
   height: 84%;
   top: 7%;
   border-radius: 4cqw;
-  transform: perspective(155cqw) rotateY(-27deg) rotateZ(-7deg) skewX(-14deg);
-  transition: translate 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  transform: perspective(155cqw)
+    translate(calc(var(--pointer-x, 0) * 2%), calc(var(--pointer-y, 0) * 3%))
+    rotateY(calc(-27deg + var(--pointer-x, 0) * 5deg))
+    rotateX(calc(var(--pointer-y, 0) * -4deg)) rotateZ(-7deg) skewX(-14deg);
+  transition: transform 240ms ease-out;
+  scale: calc(1.04 - var(--spread, 0.5) * 0.1);
   box-shadow:
     inset 0 0 0 0.14cqw #fff,
     0.26cqw 0 #8c9aa6,
@@ -359,12 +363,17 @@ footer > a {
     transparent 42.3%
   );
 }
-@media (hover: hover) {
-  .stage:hover .screen {
-    translate: -3% -2%;
-  }
-  .stage:hover .metal {
-    translate: 3% 2%;
+.stage .screen {
+  translate: calc(13% - 21% * var(--spread, 0.5))
+    calc(4% - 9% * var(--spread, 0.5));
+}
+.stage .metal {
+  translate: calc(-13% + 21% * var(--spread, 0.5))
+    calc(-4% + 9% * var(--spread, 0.5));
+}
+@media (max-width: 720px) {
+  .stage {
+    scale: 0.94;
   }
 }
 @keyframes arrive {
