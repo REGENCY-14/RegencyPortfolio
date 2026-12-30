@@ -1,5 +1,6 @@
 export interface ResumeExperience {
   company: string;
+  website?: string;
   location: string;
   role: string;
   period: string;
@@ -49,6 +50,17 @@ export const RESUME = {
   },
 
   experience: [
+    {
+      company: "TallyHub GH",
+      website: "https://tallyhubgh.com/",
+      location: "Ghana",
+      role: "Lead Marketer",
+      period: "November 2026 – Present",
+      bullets: [
+        "Lead marketing for TallyHub GH, a business management platform that connects sales, inventory and accounting.",
+        "Set up the point-of-sale (POS) system for shops so staff can record sales and track stock at checkout.",
+      ],
+    },
     {
       company: "AmaliTech",
       location: "Kumasi, Ghana",

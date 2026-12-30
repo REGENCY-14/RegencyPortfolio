@@ -113,7 +113,16 @@ export default function ResumePage() {
                   <div className="flex flex-col justify-between gap-1 sm:flex-row sm:items-baseline">
                     <h3 className="font-display text-xl">
                       {job.role}{" "}
-                      <span className="text-muted">· {job.company}</span>
+                      <span className="text-muted">
+                        ·{" "}
+                        {job.website ? (
+                          <a className="blue" href={job.website}>
+                            {job.company} ↗
+                          </a>
+                        ) : (
+                          job.company
+                        )}
+                      </span>
                     </h3>
                     <span className="shrink-0 text-sm text-muted">
                       {job.period}

@@ -97,6 +97,17 @@ export default function Home() {
               ))}
             </div>
           </section>
+          <section id="current-role">
+            <h2>Beyond the screen.</h2>
+            <p>
+              Since November 2026, I’ve led marketing at TallyHub GH and set up
+              its point-of-sale system for shops in Ghana. The same system lets
+              staff take payments and track inventory as they sell.
+            </p>
+            <a className="blue" href="https://tallyhubgh.com/">
+              Visit TallyHub GH ↗
+            </a>
+          </section>
           <section id="services">
             <h2>What I do.</h2>
             {SERVICES.map((s) => (
