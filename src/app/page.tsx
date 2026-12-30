@@ -1,3 +1,4 @@
+import { Counter } from "@/components/ui/Counter";
 import { ArrowDown } from "lucide-react";
 import { Signature } from "@/components/Signature";
 import Link from "next/link";
@@ -85,8 +86,11 @@ export default function Home() {
               {STATS.map((s) => (
                 <div key={s.label}>
                   <strong>
-                    {s.value.toLocaleString("en-US")}
-                    {s.suffix}
+                    <Counter
+                      value={s.value}
+                      suffix={s.suffix}
+                      className="tabular-nums"
+                    />
                   </strong>
                   {s.label}
                 </div>
