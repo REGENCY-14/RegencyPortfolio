@@ -11,6 +11,41 @@ import { PROCESS_STEPS } from "@/data/process";
 import { STATS } from "@/data/stats";
 import { TOOLS } from "@/data/tools";
 
+function TypeLine({
+  text,
+  start,
+  step = 36,
+}: {
+  text: string;
+  start: number;
+  step?: number;
+}) {
+  return (
+    <>
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true">
+        {text.split(/( +)/).map((word, i, words) => {
+          if (!word.trim()) return word;
+          const offset = words.slice(0, i).join("").length;
+          return (
+            <span key={i} className="whitespace-nowrap">
+              {Array.from(word, (letter, j) => (
+                <span
+                  className="typed"
+                  key={j}
+                  style={{ animationDelay: start + (offset + j) * step + "ms" }}
+                >
+                  {letter}
+                </span>
+              ))}
+            </span>
+          );
+        })}
+      </span>
+    </>
+  );
+}
+
 export default function Home() {
   return (
     <>
@@ -18,15 +53,20 @@ export default function Home() {
       <main>
         <section className="intro" id="mission">
           <div>
-            <p className="role">Frontend & QA Engineer</p>
+            <p className="role">
+              <TypeLine text="Frontend & QA Engineer" start={0} step={18} />
+            </p>
             <h1>
-              Hi, I’m <br />
-              Osman Zakaria.
+              <TypeLine text="Hi, I’m" start={420} />
+              <br />
+              <TypeLine text="Osman Zakaria." start={740} />
             </h1>
             <p className="bio">
-              I build web interfaces and test the details that matter, from the
-              numbers on an investment chart to the last item in stock at
-              checkout.
+              <TypeLine
+                text="I build web interfaces and test the details that matter, from the numbers on an investment chart to the last item in stock at checkout."
+                start={1300}
+                step={13}
+              />
             </p>
             <div className="actions">
               <a href="#work">

@@ -2,58 +2,78 @@
 
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
-import { useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 import { ThemeToggle } from "../motion/ThemeToggle";
 
 export function Header() {
-  const [expanded, setExpanded] = useState(false);
-  const toggle = useRef<HTMLButtonElement>(null);
-  const close = () => setExpanded(false);
+  const drawer = useRef<HTMLDialogElement>(null);
+  const close = () => drawer.current?.close();
+
+  useEffect(() => {
+    const desktop = matchMedia("(min-width: 721px)");
+    desktop.addEventListener("change", close);
+    return () => desktop.removeEventListener("change", close);
+  }, []);
+
+  const links = (
+    <nav aria-label="Primary">
+      <Link href="/#mission" onClick={close}>
+        About
+      </Link>
+      <Link href="/#work" onClick={close}>
+        Work
+      </Link>
+      <Link href="/resume" onClick={close}>
+        Resume
+      </Link>
+      <Link className="blue" href="#contact" onClick={close}>
+        Let’s talk ↗
+      </Link>
+    </nav>
+  );
 
   return (
-    <header
-      className="mast"
-      onKeyDown={(event) => {
-        if (expanded && event.key === "Escape") {
-          close();
-          toggle.current?.focus();
-        }
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget)) close();
-      }}
-    >
-      <Link className="brand" href="/#top" onClick={close}>
-        <i>
-          O<span>Z</span>
-        </i>{" "}
-        Osman Zakaria
-      </Link>
-      <ThemeToggle />
-      <button
-        ref={toggle}
-        className="open"
-        aria-label="Toggle navigation"
-        aria-controls="primary-nav"
-        aria-expanded={expanded}
-        onClick={() => setExpanded(!expanded)}
+    <>
+      <header className="mast">
+        <Link className="brand" href="/#top">
+          <i>
+            O<span>Z</span>
+          </i>{" "}
+          Osman Zakaria
+        </Link>
+        {links}
+        <ThemeToggle />
+        <button
+          className="open"
+          aria-label="Open navigation"
+          aria-haspopup="dialog"
+          aria-controls="mobile-nav"
+          onClick={() => drawer.current?.showModal()}
+        >
+          <Menu />
+        </button>
+      </header>
+      <dialog
+        ref={drawer}
+        id="mobile-nav"
+        aria-label="Site navigation"
+        onClick={(event) => {
+          if (event.clientX < event.currentTarget.getBoundingClientRect().left)
+            close();
+        }}
       >
-        {expanded ? <X /> : <Menu />}
-      </button>
-      <nav id="primary-nav" aria-label="Primary">
-        <Link href="/#mission" onClick={close}>
-          About
-        </Link>
-        <Link href="/#work" onClick={close}>
-          Work
-        </Link>
-        <Link href="/resume" onClick={close}>
-          Resume
-        </Link>
-        <Link className="blue" href="#contact" onClick={close}>
-          Let’s talk ↗
-        </Link>
-      </nav>
-    </header>
+        <div className="flex items-center justify-between">
+          <span>Menu</span>
+          <button
+            aria-label="Close navigation"
+            onClick={close}
+            className="grid size-11 place-items-center"
+          >
+            <X />
+          </button>
+        </div>
+        {links}
+      </dialog>
+    </>
   );
 }
