@@ -1,45 +1,59 @@
 "use client";
+
 import Link from "next/link";
-import { Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { ThemeToggle } from "../motion/ThemeToggle";
 
 export function Header() {
-  const links = (
-    <>
-      <Link href="/#mission">About</Link>
-      <Link href="/#work">Work</Link>
-      <Link href="/resume">Resume</Link>
-      <Link className="blue" href="#contact">
-        Let’s talk ↗
-      </Link>
-    </>
-  );
+  const [expanded, setExpanded] = useState(false);
+  const toggle = useRef<HTMLButtonElement>(null);
+  const close = () => setExpanded(false);
+
   return (
-    <header className="mast">
-      <Link className="brand" href="/#top">
+    <header
+      className="mast"
+      onKeyDown={(event) => {
+        if (expanded && event.key === "Escape") {
+          close();
+          toggle.current?.focus();
+        }
+      }}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) close();
+      }}
+    >
+      <Link className="brand" href="/#top" onClick={close}>
         <i>
           O<span>Z</span>
         </i>{" "}
         Osman Zakaria
       </Link>
-      <nav>{links}</nav>
       <ThemeToggle />
       <button
+        ref={toggle}
         className="open"
         aria-label="Toggle navigation"
-        popoverTarget="mobile-links"
+        aria-controls="primary-nav"
+        aria-expanded={expanded}
+        onClick={() => setExpanded(!expanded)}
       >
-        <Menu />
+        {expanded ? <X /> : <Menu />}
       </button>
-      <div
-        popover="auto"
-        id="mobile-links"
-        role="navigation"
-        aria-label="Mobile navigation"
-        onClick={(event) => event.currentTarget.hidePopover()}
-      >
-        {links}
-      </div>
+      <nav id="primary-nav" aria-label="Primary">
+        <Link href="/#mission" onClick={close}>
+          About
+        </Link>
+        <Link href="/#work" onClick={close}>
+          Work
+        </Link>
+        <Link href="/resume" onClick={close}>
+          Resume
+        </Link>
+        <Link className="blue" href="#contact" onClick={close}>
+          Let’s talk ↗
+        </Link>
+      </nav>
     </header>
   );
 }
