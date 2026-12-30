@@ -1,3 +1,4 @@
+import { ScrollReveals } from "@/components/motion/ScrollReveals";
 import type { Metadata } from "next";
 
 import "./globals.css";
@@ -67,6 +68,7 @@ export default function RootLayout({
         className="min-h-screen flex flex-col bg-background text-primary"
       >
         {children}
+        <ScrollReveals />
       </body>
     </html>
   );
