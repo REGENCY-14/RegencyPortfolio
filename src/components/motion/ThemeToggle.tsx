@@ -2,17 +2,10 @@
 
 import { Sun, Moon } from "lucide-react";
 
-/**
- * Dark/light toggle. Deliberately holds no React state: the current theme
- * lives entirely in `data-theme` on <html> (set by the anti-FOUC script in
- * layout.tsx and flipped here on click) and in localStorage. Both icons are
- * always rendered, stacked, and CSS (see globals.css) shows/hides +
- * crossfades between them off that one attribute — so there's nothing to
- * keep in sync between server and client, and no hydration mismatch to
- * work around.
- */
+import type { MouseEvent } from "react";
+
 export function ThemeToggle() {
-  const toggle = () => {
+  const changeTheme = () => {
     const root = document.documentElement;
     const next = root.dataset.theme === "light" ? "dark" : "light";
     if (next === "light") {
@@ -28,6 +21,34 @@ export function ThemeToggle() {
     }
   };
 
+  function toggle(event: MouseEvent<HTMLButtonElement>) {
+    if (
+      !document.startViewTransition ||
+      matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      changeTheme();
+      return;
+    }
+
+    const root = document.documentElement;
+    if (root.hasAttribute("data-theme-sweep")) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.ceil(
+      Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y)),
+    );
+    root.style.setProperty("--sweep-origin", x + "px " + y + "px");
+    root.style.setProperty("--sweep-radius", radius + "px");
+    root.setAttribute("data-theme-sweep", "");
+    const transition = document.startViewTransition(changeTheme);
+    transition.finished.finally(() => {
+      root.removeAttribute("data-theme-sweep");
+      root.style.removeProperty("--sweep-origin");
+      root.style.removeProperty("--sweep-radius");
+    });
+  }
+
   return (
     <button
       type="button"
@@ -35,8 +56,16 @@ export function ThemeToggle() {
       aria-label="Toggle light and dark theme"
       className="relative flex size-9 items-center justify-center text-primary"
     >
-      <Sun size={18} className="theme-icon theme-icon-sun absolute" aria-hidden />
-      <Moon size={18} className="theme-icon theme-icon-moon absolute" aria-hidden />
+      <Sun
+        size={18}
+        className="theme-icon theme-icon-sun absolute"
+        aria-hidden
+      />
+      <Moon
+        size={18}
+        className="theme-icon theme-icon-moon absolute"
+        aria-hidden
+      />
     </button>
   );
 }
