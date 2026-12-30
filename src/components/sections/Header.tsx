@@ -1,11 +1,9 @@
 "use client";
 import Link from "next/link";
-import { Menu, X } from "lucide-react";
-import { useRef } from "react";
+import { Menu } from "lucide-react";
 import { ThemeToggle } from "../motion/ThemeToggle";
 
 export function Header() {
-  const menu = useRef<HTMLDialogElement>(null);
   const links = (
     <>
       <Link href="/#mission">About</Link>
@@ -28,21 +26,20 @@ export function Header() {
       <ThemeToggle />
       <button
         className="open"
-        aria-label="Open menu"
-        onClick={() => menu.current?.showModal()}
+        aria-label="Toggle navigation"
+        popoverTarget="mobile-links"
       >
         <Menu />
       </button>
-      <dialog
-        ref={menu}
-        aria-label="Navigation"
-        onClick={() => menu.current?.close()}
+      <div
+        popover="auto"
+        id="mobile-links"
+        role="navigation"
+        aria-label="Mobile navigation"
+        onClick={(event) => event.currentTarget.hidePopover()}
       >
-        <button aria-label="Close menu">
-          <X />
-        </button>
         {links}
-      </dialog>
+      </div>
     </header>
   );
 }

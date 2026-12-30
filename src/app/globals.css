@@ -129,26 +129,35 @@ summary:hover,
 .open {
   display: none;
 }
-dialog {
-  margin: auto auto 0;
-  background: var(--color-background);
-  color: inherit;
-  width: 100%;
-  max-width: none;
-  padding: 26px;
-  border-radius: 26px 26px 0 0;
+#mobile-links {
+  display: none;
 }
-dialog::backdrop {
-  background: #06152970;
-}
-dialog button {
-  float: right;
-}
-dialog a {
-  display: block;
-  font-size: 24px;
-  padding: 10px 0;
-  width: 70%;
+@media (max-width: 720px) {
+  #mobile-links:popover-open {
+    display: grid;
+    position: fixed;
+    inset: 74px 3% auto auto;
+    margin: 0;
+    width: min(240px, 94vw);
+    padding: 8px;
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-background) 90%, transparent);
+    backdrop-filter: blur(24px);
+    border: 1px solid var(--color-hairline);
+    border-radius: 22px;
+    box-shadow: 0 16px 40px #10265120;
+  }
+  #mobile-links a {
+    padding: 12px 16px;
+    border-radius: 14px;
+  }
+  #mobile-links a:hover,
+  #mobile-links a:focus-visible {
+    background: var(--color-surface);
+  }
+  .mast:has(:popover-open) .open {
+    color: var(--blue);
+  }
 }
 .showcase,
 .case {
@@ -702,7 +711,11 @@ html {
   top: 13%;
   left: 15%;
   border-radius: 22%;
-  transform: perspective(180cqw) rotateY(-24deg) rotateX(13deg) rotate(-10deg);
+  transform: perspective(180cqw)
+    translate(calc(var(--pointer-x, 0) * 3%), calc(var(--pointer-y, 0) * 3%))
+    rotateY(calc(-24deg + var(--pointer-x, 0) * 7deg))
+    rotateX(calc(13deg - var(--pointer-y, 0) * 6deg)) rotate(-10deg);
+  scale: calc(1 - var(--spread, 0) * 0.14);
   box-shadow:
     inset 1px 2px 3px white,
     inset -2px -2px 4px #52779c88,
@@ -710,10 +723,11 @@ html {
     0.9cqw 0.4cqw #819bb5,
     1.4cqw 0.65cqw #deeaff,
     2cqw 3cqw 6cqw #09296538;
-  transition: translate 0.6s;
+  transition: transform 240ms ease-out;
 }
 .alloy {
-  translate: 13% -7%;
+  translate: calc(13% + 15% * var(--spread, 0))
+    calc(-7% - 10% * var(--spread, 0));
   background: linear-gradient(
     125deg,
     #8797a6,
@@ -733,7 +747,8 @@ html {
   );
 }
 .lens {
-  translate: -13% 7%;
+  translate: calc(-13% - 15% * var(--spread, 0))
+    calc(7% + 10% * var(--spread, 0));
   background: linear-gradient(
     120deg,
     #f8fcff90,
@@ -775,14 +790,6 @@ html {
 .lens svg:last-child {
   bottom: 10%;
   right: 12%;
-}
-@media (hover: hover) {
-  .signature:hover .lens {
-    translate: -18% 10%;
-  }
-  .signature:hover .alloy {
-    translate: 18% -9%;
-  }
 }
 @media (max-width: 720px) {
   .mast {

@@ -1,4 +1,5 @@
-import { ArrowDown, CodeXml, CircleCheck } from "lucide-react";
+import { ArrowDown } from "lucide-react";
+import { Signature } from "@/components/Signature";
 import Link from "next/link";
 import { Header } from "@/components/sections/Header";
 import { FooterCta } from "@/components/sections/FooterCta";
@@ -34,17 +35,7 @@ export default function Home() {
               <Link href="/resume">My resume ↗</Link>
             </div>
           </div>
-          <div className="signature" aria-hidden="true">
-            <div className="alloy" />
-            <div className="sapphire" />
-            <div className="lens">
-              <CodeXml />
-              <i>
-                O<span>Z</span>
-              </i>
-              <CircleCheck />
-            </div>
-          </div>
+          <Signature />
         </section>
         <Showcase />
         <div className="chapters">
