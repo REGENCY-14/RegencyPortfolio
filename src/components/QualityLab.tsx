@@ -167,6 +167,8 @@ function Checkout() {
   const [qty, setQty] = useState(1);
   const [promo, setPromo] = useState(false);
   const [fixed, setFixed] = useState([false, false, false]);
+  const [repaired, setRepaired] = useState<number | null>(null);
+  const [highlight, setHighlight] = useState<number | null>(null);
   const [hints, setHints] = useState(false);
   const subtotal = 150 * qty;
   const discount = promo ? (fixed[1] ? subtotal * 0.1 : 10) : 0;
@@ -194,10 +196,35 @@ function Checkout() {
     if (found >= 0) scrollToIssue(reports.current[found]);
   });
 
+  useEffect(() => {
+    if (repaired === null) return;
+    // Wait for the basket to settle, including on browsers without scrollend.
+    let timer: number;
+    function reveal() {
+      window.removeEventListener("scroll", schedule);
+      setHighlight(repaired);
+      timer = window.setTimeout(() => setHighlight(null), 1500);
+    }
+    function schedule() {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(reveal, 100);
+    }
+    window.addEventListener("scroll", schedule, { passive: true });
+    scrollToIssue(basket.current);
+    schedule();
+    return () => {
+      window.removeEventListener("scroll", schedule);
+      window.clearTimeout(timer);
+    };
+  }, [repaired]);
+
   function repair(i: number) {
     if (i === 0) setQty(3);
     setFixed((old) => old.map((v, j) => v || j === i));
-    scrollToIssue(basket.current);
+    if (matchMedia("(max-width: 760px)").matches) {
+      setHighlight(null);
+      setRepaired(i);
+    }
   }
   return (
     <div className={styles.grid}>
@@ -210,7 +237,7 @@ function Checkout() {
             <small>GH₵150 each · 3 in stock</small>
           </div>
         </div>
-        <div className={styles.row}>
+        <div className={styles.row} data-fixed={highlight === 0}>
           Quantity
           <div className={styles.stepper}>
             <button
@@ -241,10 +268,10 @@ function Checkout() {
         <div className={styles.row}>
           Subtotal<span>{money(subtotal)}</span>
         </div>
-        <div className={styles.row}>
+        <div className={styles.row} data-fixed={highlight === 1}>
           Discount<span>−{money(discount)}</span>
         </div>
-        <div className={styles.row}>
+        <div className={styles.row} data-fixed={highlight === 2}>
           Delivery<span>{money(delivery)}</span>
         </div>
         <small>Free from GH₵300 before discounts.</small>
@@ -312,6 +339,8 @@ function Checkout() {
             className={styles.link}
             onClick={() => {
               setFixed([false, false, false]);
+              setRepaired(null);
+              setHighlight(null);
               setPromo(false);
               setQty(1);
               setHints(false);

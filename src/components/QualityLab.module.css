@@ -327,3 +327,16 @@
     font-weight: 500;
   }
 }
+@media (max-width: 760px) {
+  .checkout [data-fixed] {
+    border-radius: 8px;
+    transition: background-color 320ms ease, box-shadow 320ms ease, color 320ms ease;
+  }
+  .checkout [data-fixed="true"] {
+    --tint: color-mix(in srgb, var(--blue) 14%, transparent);
+    background-color: var(--tint);
+    box-shadow: 0 0 0 5px var(--tint);
+    color: var(--blue);
+    transition-duration: 140ms;
+  }
+}
