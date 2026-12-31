@@ -312,3 +312,18 @@
     padding-block: 10px;
   }
 }
+.backToBasket {
+  display: none;
+}
+@media (max-width: 760px) {
+  .backToBasket {
+    display: block;
+    min-height: 44px;
+    width: 100%;
+    border-radius: 24px;
+    background: var(--sky);
+    color: var(--blue);
+    font-size: 15px;
+    font-weight: 500;
+  }
+}

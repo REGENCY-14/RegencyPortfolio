@@ -150,7 +150,20 @@ const rules = [
   },
 ];
 
+function scrollToIssue(element: HTMLElement | null) {
+  if (!matchMedia("(max-width: 760px)").matches) return;
+  element?.scrollIntoView({
+    block: "center",
+    behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+      ? "instant"
+      : "smooth",
+  });
+}
+
 function Checkout() {
+  const basket = useRef<HTMLDivElement>(null);
+  const reports = useRef<(HTMLDivElement | null)[]>([]);
+  const previous = useRef<boolean[]>([]);
   const [qty, setQty] = useState(1);
   const [promo, setPromo] = useState(false);
   const [fixed, setFixed] = useState([false, false, false]);
@@ -171,13 +184,23 @@ function Checkout() {
       ? "Expected free delivery. Charged " + money(delivery) + "."
       : "",
   ];
+  // Only follow a newly exposed defect, not changes to an existing report.
+  useEffect(() => {
+    const active = failures.map(Boolean);
+    const found = active.findIndex(
+      (failed, i) => failed && !previous.current[i],
+    );
+    previous.current = active;
+    if (found >= 0) scrollToIssue(reports.current[found]);
+  });
+
   function repair(i: number) {
     if (i === 0) setQty(3);
     setFixed((old) => old.map((v, j) => v || j === i));
   }
   return (
     <div className={styles.grid}>
-      <div className={styles.checkout}>
+      <div ref={basket} className={styles.checkout}>
         <span className={styles.label}>Demo checkout</span>
         <div className={styles.product}>
           <Headphones size={46} strokeWidth={1.4} />
@@ -239,7 +262,13 @@ function Checkout() {
         </p>
         <div aria-live="polite">
           {rules.map((rule, i) => (
-            <div className={styles.issue} key={rule.name}>
+            <div
+              className={styles.issue}
+              key={rule.name}
+              ref={(node) => {
+                reports.current[i] = node;
+              }}
+            >
               <div className={styles.row}>
                 <b>{rule.name}</b>
                 <span
@@ -253,6 +282,9 @@ function Checkout() {
               {failures[i] ? (
                 <>
                   <small>{failures[i]}</small>
+                  <small>
+                    <b>Suggested fix</b> · {rule.fix}
+                  </small>
                   <button className={styles.link} onClick={() => repair(i)}>
                     Apply fix <ArrowRight size={16} />
                   </button>
@@ -265,6 +297,12 @@ function Checkout() {
             </div>
           ))}
         </div>
+        <button
+          className={styles.backToBasket}
+          onClick={() => scrollToIssue(basket.current)}
+        >
+          ↑ Back to basket
+        </button>
         <div className={styles.row}>
           <button className={styles.link} onClick={() => setHints(!hints)}>
             {hints ? "Hide hints" : "Show hints"}
