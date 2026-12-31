@@ -1,4 +1,5 @@
 import { ScrollReveals } from "@/components/motion/ScrollReveals";
+import { SectionGlide } from "@/components/motion/SectionGlide";
 import type { Metadata } from "next";
 
 import "./globals.css";
@@ -54,6 +55,7 @@ export default function RootLayout({
       lang="en"
       suppressHydrationWarning
       data-theme="light"
+      data-scroll-behavior="smooth"
       className="antialiased"
     >
       <head>
@@ -68,6 +70,7 @@ export default function RootLayout({
         className="min-h-screen flex flex-col bg-background text-primary"
       >
         {children}
+        <SectionGlide />
         <ScrollReveals />
       </body>
     </html>
