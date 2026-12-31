@@ -23,6 +23,9 @@ export function Header() {
       <Link href="/#work" onClick={close}>
         Work
       </Link>
+      <Link href="/#qa" onClick={close}>
+        QA lab
+      </Link>
       <Link href="/resume" onClick={close}>
         Resume
       </Link>

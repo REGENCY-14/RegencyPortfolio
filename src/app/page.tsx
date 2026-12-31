@@ -1,5 +1,7 @@
+import { QualityLab } from "@/components/QualityLab";
+import lab from "@/components/QualityLab.module.css";
 import { Counter } from "@/components/ui/Counter";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, ScanLine } from "lucide-react";
 import { Signature } from "@/components/Signature";
 import Link from "next/link";
 import { Header } from "@/components/sections/Header";
@@ -75,10 +77,14 @@ export default function Home() {
               </a>
               <Link href="/resume">My resume ↗</Link>
             </div>
+            <button type="submit" form="test-portfolio" className={lab.launch}>
+              <ScanLine size={17} /> Test this portfolio
+            </button>
           </div>
           <Signature />
         </section>
         <Showcase />
+        <QualityLab />
         <div className="chapters">
           <section>
             <h2>By the numbers.</h2>

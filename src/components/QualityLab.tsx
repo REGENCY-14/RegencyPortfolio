@@ -1,0 +1,422 @@
+"use client";
+
+import { useRef, useState } from "react";
+import {
+  ArrowRight,
+  Bug,
+  CheckCircle2,
+  Circle,
+  CircleAlert,
+  Headphones,
+  LoaderCircle,
+  Minus,
+  Plus,
+  RotateCcw,
+  ScanLine,
+} from "lucide-react";
+import { WORK_PROJECTS } from "@/data/work";
+import styles from "./QualityLab.module.css";
+
+async function getFile(
+  path: string,
+  type: string,
+  method: "GET" | "HEAD" = "GET",
+) {
+  const response = await fetch(path, {
+    method,
+    cache: "no-store",
+    signal: AbortSignal.timeout(12000),
+  });
+  if (!response.ok) throw new Error(path + " returned HTTP " + response.status);
+  if (!response.headers.get("content-type")?.includes(type))
+    throw new Error("Unexpected file type at " + path);
+  return response;
+}
+
+const checks = [
+  {
+    name: "Viewport fit",
+    run: () => {
+      const root = document.documentElement;
+      const extra = root.scrollWidth - root.clientWidth;
+      if (extra > 0) throw new Error(extra + " px of horizontal overflow");
+      return "No horizontal overflow at " + root.clientWidth + " px";
+    },
+  },
+  {
+    name: "Navigation targets",
+    run: () => {
+      const links = Array.from(
+        document.querySelectorAll<HTMLAnchorElement>("a[href]"),
+      );
+      const targets = new Set(
+        links
+          .filter(
+            (a) => a.origin === location.origin && a.pathname === "/" && a.hash,
+          )
+          .map((a) => a.hash.slice(1)),
+      );
+      const missing = [...targets].filter((id) => !document.getElementById(id));
+      if (!targets.size || missing.length)
+        throw new Error(
+          "Missing targets: " + (missing.join(", ") || "no section links"),
+        );
+      return targets.size + " unique section links resolved";
+    },
+  },
+  {
+    name: "Project images",
+    run: async () => {
+      const images = Array.from(
+        document.querySelectorAll<HTMLImageElement>(".stage .screen img"),
+      );
+      if (images.length !== WORK_PROJECTS.length)
+        throw new Error(
+          "Expected " +
+            WORK_PROJECTS.length +
+            " previews, found " +
+            images.length,
+        );
+      for (const image of images) {
+        await image.decode();
+        if (!image.naturalWidth || !image.alt.trim())
+          throw new Error("Check image or alt text for " + image.src);
+      }
+      return images.length + " previews decoded with alt text";
+    },
+  },
+  {
+    name: "Case studies",
+    run: async () => {
+      await Promise.all(
+        WORK_PROJECTS.map(async (project) => {
+          const response = await getFile("/work/" + project.slug, "text/html");
+          const html = new DOMParser().parseFromString(
+            await response.text(),
+            "text/html",
+          );
+          if (!html.querySelector("h1")?.textContent?.includes(project.name))
+            throw new Error(project.name + " heading missing");
+        }),
+      );
+      return WORK_PROJECTS.length + " project pages returned matching headings";
+    },
+  },
+  {
+    name: "Resume & CV metadata",
+    run: async () => {
+      const page = await getFile("/resume", "text/html");
+      const html = new DOMParser().parseFromString(
+        await page.text(),
+        "text/html",
+      );
+      const path = html.querySelector("a[download]")?.getAttribute("href");
+      if (!path?.startsWith("/files/"))
+        throw new Error("CV download link missing");
+      const pdf = await getFile(path, "application/pdf", "HEAD");
+      const size = Number(pdf.headers.get("content-length"));
+      if (!(size > 0)) throw new Error("Missing or empty CV size");
+      return (
+        "Resume loaded · PDF type and size confirmed (" +
+        Math.round(size / 1024) +
+        " KB)"
+      );
+    },
+  },
+];
+
+type Result = { ok: boolean; detail: string };
+const money = (value: number) => "GH₵" + value.toFixed(2);
+const rules = [
+  {
+    name: "Stock limit",
+    hint: "Try adding a fourth pair.",
+    fix: "Check stock before increasing the quantity.",
+  },
+  {
+    name: "Discount",
+    hint: "Apply SAVE10 and check the savings.",
+    fix: "Multiply the subtotal by 10% instead of deducting a flat amount.",
+  },
+  {
+    name: "Free delivery",
+    hint: "Try exactly GH₵300 before discounts.",
+    fix: "Include orders equal to the threshold using ≥.",
+  },
+];
+
+function Checkout() {
+  const [qty, setQty] = useState(1);
+  const [promo, setPromo] = useState(false);
+  const [fixed, setFixed] = useState([false, false, false]);
+  const [hints, setHints] = useState(false);
+  const subtotal = 150 * qty;
+  const discount = promo ? (fixed[1] ? subtotal * 0.1 : 10) : 0;
+  const delivery = (fixed[2] ? subtotal >= 300 : subtotal > 300) ? 0 : 20;
+  const failures = [
+    qty > 3 ? "Expected a maximum of 3. The basket accepted " + qty + "." : "",
+    promo && discount !== subtotal * 0.1
+      ? "Expected " +
+        money(subtotal * 0.1) +
+        " off. Received " +
+        money(discount) +
+        "."
+      : "",
+    subtotal >= 300 && delivery > 0
+      ? "Expected free delivery. Charged " + money(delivery) + "."
+      : "",
+  ];
+  function repair(i: number) {
+    if (i === 0) setQty(3);
+    setFixed((old) => old.map((v, j) => v || j === i));
+  }
+  return (
+    <div className={styles.grid}>
+      <div className={styles.checkout}>
+        <span className={styles.label}>Demo checkout</span>
+        <div className={styles.product}>
+          <Headphones size={46} strokeWidth={1.4} />
+          <div>
+            <b>Studio headphones</b>
+            <small>GH₵150 each · 3 in stock</small>
+          </div>
+        </div>
+        <div className={styles.row}>
+          Quantity
+          <div className={styles.stepper}>
+            <button
+              aria-label="Remove one"
+              disabled={qty === 1}
+              onClick={() => setQty(qty - 1)}
+            >
+              <Minus size={16} />
+            </button>
+            {qty}
+            <button
+              aria-label="Add one"
+              disabled={qty >= (fixed[0] ? 3 : 6)}
+              onClick={() => setQty(qty + 1)}
+            >
+              <Plus size={16} />
+            </button>
+          </div>
+        </div>
+        <label className={styles.coupon}>
+          <input
+            type="checkbox"
+            checked={promo}
+            onChange={(e) => setPromo(e.target.checked)}
+          />{" "}
+          SAVE10 · 10% off
+        </label>
+        <div className={styles.row}>
+          Subtotal<span>{money(subtotal)}</span>
+        </div>
+        <div className={styles.row}>
+          Discount<span>−{money(discount)}</span>
+        </div>
+        <div className={styles.row}>
+          Delivery<span>{money(delivery)}</span>
+        </div>
+        <small>Free from GH₵300 before discounts.</small>
+        <div className={styles.total}>
+          Total <b>{money(subtotal - discount + delivery)}</b>
+        </div>
+      </div>
+      <div className={styles.report}>
+        <span className={styles.label}>QA playground</span>
+        <h3>
+          {fixed.every(Boolean) ? "All three fixed." : "Find three bugs."}
+        </h3>
+        <p>
+          Change the basket to expose a bug. Apply the fix, then try the same
+          steps again.
+        </p>
+        <div aria-live="polite">
+          {rules.map((rule, i) => (
+            <div className={styles.issue} key={rule.name}>
+              <div className={styles.row}>
+                <b>{rule.name}</b>
+                <span
+                  className={
+                    failures[i] ? styles.fail : fixed[i] ? styles.pass : ""
+                  }
+                >
+                  {failures[i] ? "Bug found" : fixed[i] ? "Fixed" : "Explore"}
+                </span>
+              </div>
+              {failures[i] ? (
+                <>
+                  <small>{failures[i]}</small>
+                  <button className={styles.link} onClick={() => repair(i)}>
+                    Apply fix <ArrowRight size={16} />
+                  </button>
+                </>
+              ) : fixed[i] ? (
+                <small>{rule.fix}</small>
+              ) : hints ? (
+                <small>{rule.hint}</small>
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <div className={styles.row}>
+          <button className={styles.link} onClick={() => setHints(!hints)}>
+            {hints ? "Hide hints" : "Show hints"}
+          </button>
+          <button
+            className={styles.link}
+            onClick={() => {
+              setFixed([false, false, false]);
+              setPromo(false);
+              setQty(1);
+              setHints(false);
+            }}
+          >
+            <RotateCcw size={15} /> Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export function QualityLab() {
+  const [live, setLive] = useState(false);
+  const [running, setRunning] = useState(false);
+  const [results, setResults] = useState<Result[]>([]);
+  const section = useRef<HTMLElement>(null);
+  const passed = results.filter((r) => r.ok).length;
+  async function run() {
+    setLive(true);
+    section.current?.focus({ preventScroll: true });
+    section.current?.scrollIntoView({ block: "start" });
+    if (running) return;
+    setRunning(true);
+    setResults([]);
+    for (const check of checks) {
+      let result: Result;
+      try {
+        result = { ok: true, detail: await check.run() };
+      } catch (error) {
+        result = {
+          ok: false,
+          detail:
+            error instanceof Error ? error.message : "Could not complete check",
+        };
+      }
+      setResults((previous) => [...previous, result]);
+    }
+    setRunning(false);
+  }
+  return (
+    <section
+      className={styles.lab}
+      id="qa"
+      ref={section}
+      tabIndex={-1}
+      aria-labelledby="qa-title"
+    >
+      <form
+        id="test-portfolio"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void run();
+        }}
+      />
+      <div className={styles.heading}>
+        <h2 id="qa-title">Quality lab.</h2>
+        <div className={styles.switcher}>
+          <button aria-pressed={!live} onClick={() => setLive(false)}>
+            <Bug size={17} />
+            Playground
+          </button>
+          <button aria-pressed={live} onClick={() => setLive(true)}>
+            <ScanLine size={17} />
+            Live checks
+          </button>
+        </div>
+      </div>
+      <div className={styles.panel}>
+        <div hidden={live}>
+          <Checkout />
+        </div>
+        <div hidden={!live}>
+          <div className={styles.grid}>
+            <div className={styles.overview}>
+              <span className={styles.label}>This portfolio · Live checks</span>
+              <h3 aria-live="polite">
+                {running
+                  ? "Testing…"
+                  : results.length
+                    ? passed + " of " + checks.length + " passed"
+                    : "Run a check."}
+              </h3>
+              <p>
+                Inspect this page and request the project pages and CV from your
+                browser. Results reflect this device and connection.
+              </p>
+              <button
+                className={styles.run}
+                disabled={running}
+                form="test-portfolio"
+                type="submit"
+              >
+                <ScanLine size={19} />
+                {running
+                  ? "Running checks"
+                  : results.length
+                    ? "Run again"
+                    : "Test this portfolio"}
+              </button>
+            </div>
+            <div className={styles.report}>
+              {checks.map((check, i) => {
+                const result = results[i],
+                  active = running && results.length === i;
+                const Icon = result
+                  ? result.ok
+                    ? CheckCircle2
+                    : CircleAlert
+                  : active
+                    ? LoaderCircle
+                    : Circle;
+                return (
+                  <div className={styles.check} key={check.name}>
+                    <Icon
+                      aria-label={
+                        result
+                          ? result.ok
+                            ? "Passed"
+                            : "Failed"
+                          : active
+                            ? "Running"
+                            : "Waiting"
+                      }
+                      size={21}
+                      className={
+                        result
+                          ? result.ok
+                            ? styles.pass
+                            : styles.fail
+                          : active
+                            ? "animate-spin"
+                            : ""
+                      }
+                    />
+                    <div>
+                      <b>{check.name}</b>
+                      <small>
+                        {result?.detail ?? (active ? "Checking…" : "Waiting")}
+                      </small>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

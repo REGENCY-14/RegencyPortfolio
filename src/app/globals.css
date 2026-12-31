@@ -1049,3 +1049,14 @@ html:has(#mobile-nav[open]) {
     }
   }
 }
+
+@media (min-width: 721px) and (max-width: 860px) {
+  .mast nav {
+    gap: 15px;
+    padding-right: 15px;
+  }
+  .mast {
+    gap: 10px;
+    font-size: 14px;
+  }
+}
