@@ -1,7 +1,7 @@
 import { QualityLab } from "@/components/QualityLab";
 import lab from "@/components/QualityLab.module.css";
 import { Counter } from "@/components/ui/Counter";
-import { ArrowDown, ScanLine } from "lucide-react";
+import { ArrowDown, ArrowUpRight, ScanLine } from "lucide-react";
 import { Signature } from "@/components/Signature";
 import Link from "next/link";
 import { Header } from "@/components/sections/Header";
@@ -115,7 +115,7 @@ export default function Home() {
             {SERVICES.map((s) => (
               <Link className="line" href={"/services/" + s.slug} key={s.slug}>
                 {s.title}
-                <span>↗</span>
+                <ArrowUpRight size="1em" strokeWidth={1.7} aria-hidden />
               </Link>
             ))}
           </section>
@@ -135,7 +135,7 @@ export default function Home() {
             {ENGAGEMENTS.map((e) => (
               <Link key={e.id} className="line" href={"/engagement/" + e.id}>
                 {e.title}
-                <span>↗</span>
+                <ArrowUpRight size="1em" strokeWidth={1.7} aria-hidden />
               </Link>
             ))}
           </section>
