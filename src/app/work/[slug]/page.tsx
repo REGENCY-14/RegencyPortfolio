@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
+import { ArrowOut } from "@/components/icons/ArrowOut";
 import { Header } from "@/components/sections/Header";
 import { FooterCta } from "@/components/sections/FooterCta";
 
@@ -62,7 +63,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Visit live site ↗
+            Visit live site <ArrowOut />
           </a>
         </section>
 

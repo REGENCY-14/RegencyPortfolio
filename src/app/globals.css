@@ -536,8 +536,58 @@ summary.line {
 summary.line:after {
   content: "+";
 }
-details[open] summary.line:after {
+details[open]:not([data-closing]) summary.line:after {
   content: "−";
+}
+/* Minus and plus share their center, so a quarter turn reads as one marker. */
+@media (prefers-reduced-motion: no-preference) {
+  details[open]:not([data-closing]) summary.line:after {
+    animation: marker-open 260ms ease-out;
+  }
+  details[data-closing] summary.line:after {
+    animation: marker-close 260ms ease-out;
+  }
+  @keyframes marker-open {
+    from {
+      transform: rotate(-90deg);
+    }
+  }
+  @keyframes marker-close {
+    from {
+      transform: rotate(90deg);
+    }
+  }
+  .swap-in {
+    animation: swap-in 320ms ease-out;
+  }
+  #mobile-nav[open] nav a {
+    animation: menu-link 380ms cubic-bezier(0.22, 0.7, 0.26, 1)
+      calc(70ms + var(--order, 0) * 40ms) backwards;
+  }
+  #mobile-nav a:nth-child(2) {
+    --order: 1;
+  }
+  #mobile-nav a:nth-child(3) {
+    --order: 2;
+  }
+  #mobile-nav a:nth-child(4) {
+    --order: 3;
+  }
+  #mobile-nav a:nth-child(5) {
+    --order: 4;
+  }
+  @keyframes swap-in {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
+  }
+  @keyframes menu-link {
+    from {
+      opacity: 0;
+      translate: 24px 0;
+    }
+  }
 }
 footer {
   text-align: center;

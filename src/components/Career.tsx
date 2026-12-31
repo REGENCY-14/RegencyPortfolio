@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { ChevronDown } from "lucide-react";
+import { ArrowOut } from "@/components/icons/ArrowOut";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { RESUME } from "@/data/resume";
 import styles from "./Experience.module.css";
 
@@ -8,7 +10,7 @@ const milestones = [
     company: "TallyHub GH",
     tools: "Point of sale · Inventory",
     href: "https://tallyhubgh.com/",
-    label: "Visit TallyHub GH ↗",
+    label: "Visit TallyHub GH",
   },
   { company: "AmaliTech", tools: "Selenium · Selenide · REST Assured" },
   { company: "DataTalks Club", tools: "Python · Machine learning" },
@@ -16,7 +18,7 @@ const milestones = [
     company: "Bismuth Incorporation",
     tools: "React · Next.js · Git",
     href: "/work/bismuth",
-    label: "See the project ↗",
+    label: "See the project",
   },
   { company: "Z-Treebiz", tools: "Excel · Word" },
 ];
@@ -33,17 +35,22 @@ export function Career() {
           if (!job) return null;
           return (
             <li key={company} id={index === 0 ? "current-role" : undefined}>
-              <details open={index === 0}>
-                <summary>
-                  <span>{job.period}</span>
-                  <div>
-                    {company}
-                    <small>
-                      {job.role} · {job.location}
-                    </small>
-                  </div>
-                  <ChevronDown size={20} />
-                </summary>
+              <Disclosure
+                group="career"
+                defaultOpen={index === 0}
+                summary={
+                  <>
+                    <span>{job.period}</span>
+                    <div>
+                      {company}
+                      <small>
+                        {job.role} · {job.location}
+                      </small>
+                    </div>
+                    <ChevronDown size={20} />
+                  </>
+                }
+              >
                 <div className={styles.story}>
                   <p>
                     {job.bullets
@@ -53,17 +60,17 @@ export function Career() {
                   <small>{tools}</small>
                   {href && (
                     <a className="blue" href={href}>
-                      {label}
+                      {label} <ArrowOut />
                     </a>
                   )}
                 </div>
-              </details>
+              </Disclosure>
             </li>
           );
         })}
       </ol>
       <Link className="blue" href="/resume">
-        Read my full resume ↗
+        Read my full resume <ArrowOut />
       </Link>
     </section>
   );

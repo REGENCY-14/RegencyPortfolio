@@ -40,8 +40,11 @@
   background: var(--color-background);
   border: 2px solid var(--blue);
   z-index: 1;
+  transition:
+    background-color 0.3s,
+    box-shadow 0.3s;
 }
-.timeline details[open] summary:before {
+.timeline details[open]:not([data-closing]) summary:before {
   background: var(--blue);
   box-shadow: 0 0 0 6px color-mix(in srgb, var(--blue) 12%, transparent);
 }
@@ -62,11 +65,11 @@
   letter-spacing: 0;
   color: var(--color-muted);
 }
-.timeline svg {
-  transition: transform 0.25s;
+.timeline summary svg {
+  transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.26, 1);
   color: var(--blue);
 }
-.timeline details[open] svg {
+.timeline details[open]:not([data-closing]) summary svg {
   transform: rotate(180deg);
 }
 .story {
@@ -183,7 +186,6 @@
   margin: 30px 0 12px;
 }
 @media (prefers-reduced-motion: no-preference) {
-  .story,
   .feature > div,
   .content {
     animation: appear 0.4s ease-out;

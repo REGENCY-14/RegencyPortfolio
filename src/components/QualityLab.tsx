@@ -319,9 +319,13 @@ function Checkout() {
                 </>
               ) : fixed[i] ? (
                 <small>{rule.fix}</small>
-              ) : hints ? (
-                <small>{rule.hint}</small>
-              ) : null}
+              ) : (
+                <div className={styles.hint} data-open={hints}>
+                  <div>
+                    <small>{rule.hint}</small>
+                  </div>
+                </div>
+              )}
             </div>
           ))}
         </div>

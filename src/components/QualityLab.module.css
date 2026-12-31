@@ -172,6 +172,30 @@
   border-top: 1px solid var(--color-hairline);
   padding: 17px 0;
 }
+.issue > small,
+.issue > .link,
+.panel > div:not([hidden]) {
+  animation: showResult 280ms ease-out;
+}
+.hint {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    grid-template-rows 320ms cubic-bezier(0.22, 0.7, 0.26, 1),
+    opacity 240ms ease,
+    visibility 320ms;
+}
+.hint[data-open="true"] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  visibility: visible;
+}
+.hint > div {
+  min-height: 0;
+  overflow: hidden;
+}
 .issue .row span {
   font-size: 14px;
 }

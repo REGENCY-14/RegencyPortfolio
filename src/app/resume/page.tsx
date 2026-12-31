@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { ArrowOut } from "@/components/icons/ArrowOut";
 import { Header } from "@/components/sections/Header";
 import { FooterCta } from "@/components/sections/FooterCta";
 import { Button } from "@/components/ui/Button";
@@ -117,7 +118,7 @@ export default function ResumePage() {
                         ·{" "}
                         {job.website ? (
                           <a className="blue" href={job.website}>
-                            {job.company} ↗
+                            {job.company} <ArrowOut />
                           </a>
                         ) : (
                           job.company

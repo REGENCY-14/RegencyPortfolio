@@ -2,6 +2,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { WORK_PROJECTS } from "@/data/work";
+import { ArrowOut } from "@/components/icons/ArrowOut";
 import { Display, marks } from "./Display";
 
 export function Showcase() {
@@ -54,9 +55,11 @@ export function Showcase() {
         <Display project={project} index={index} slides={WORK_PROJECTS} />
       </Link>
       <div aria-live="polite">
-        <h3>{project.name}</h3>
+        <h3 key={project.slug} className="swap-in">
+          {project.name}
+        </h3>
         <Link href={href} className="blue">
-          Developer & QA views ↗
+          Developer & QA views <ArrowOut />
         </Link>
       </div>
       <div className="dock" role="group" aria-label="Choose a project">

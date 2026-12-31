@@ -12,6 +12,8 @@ import { ENGAGEMENTS } from "@/data/engagements";
 import { FAQ_ITEMS } from "@/data/faq";
 import { PROCESS_STEPS } from "@/data/process";
 import { STATS } from "@/data/stats";
+import { ArrowOut } from "@/components/icons/ArrowOut";
+import { Disclosure } from "@/components/ui/Disclosure";
 import { Career } from "@/components/Career";
 import { TechStack } from "@/components/TechStack";
 
@@ -76,7 +78,11 @@ export default function Home() {
               <a href="#work">
                 Explore my work <ArrowDown size={17} />
               </a>
-              <Link href="/resume">My resume ↗</Link>
+              <Link href="/resume">
+                <span>
+                  My resume <ArrowOut />
+                </span>
+              </Link>
             </div>
             <button type="submit" form="test-portfolio" className={lab.launch}>
               <ScanLine size={17} /> Test this portfolio
@@ -142,10 +148,14 @@ export default function Home() {
           <section id="faq">
             <h2>Questions.</h2>
             {FAQ_ITEMS.map((q) => (
-              <details key={q.question}>
-                <summary className="line">{q.question}</summary>
+              <Disclosure
+                key={q.question}
+                group="faq"
+                summary={q.question}
+                summaryClassName="line"
+              >
                 <p>{q.answer}</p>
-              </details>
+              </Disclosure>
             ))}
           </section>
         </div>

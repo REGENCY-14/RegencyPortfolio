@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Menu, X } from "lucide-react";
 import { useEffect, useRef } from "react";
+import { ArrowOut } from "@/components/icons/ArrowOut";
 import { ThemeToggle } from "../motion/ThemeToggle";
 
 export function Header() {
@@ -30,7 +31,7 @@ export function Header() {
         Resume
       </Link>
       <Link className="blue" href="#contact" onClick={close}>
-        Let’s talk ↗
+        Let’s talk <ArrowOut />
       </Link>
     </nav>
   );
