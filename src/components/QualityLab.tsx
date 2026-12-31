@@ -36,6 +36,7 @@ async function getFile(
 const checks = [
   {
     name: "Viewport fit",
+    action: "Measuring the page against your screen…",
     run: () => {
       const root = document.documentElement;
       const extra = root.scrollWidth - root.clientWidth;
@@ -45,6 +46,7 @@ const checks = [
   },
   {
     name: "Navigation targets",
+    action: "Matching links to page sections…",
     run: () => {
       const links = Array.from(
         document.querySelectorAll<HTMLAnchorElement>("a[href]"),
@@ -66,6 +68,7 @@ const checks = [
   },
   {
     name: "Project images",
+    action: "Decoding previews and checking alt text…",
     run: async () => {
       const images = Array.from(
         document.querySelectorAll<HTMLImageElement>(".stage .screen img"),
@@ -87,6 +90,7 @@ const checks = [
   },
   {
     name: "Case studies",
+    action: "Loading project pages and checking headings…",
     run: async () => {
       await Promise.all(
         WORK_PROJECTS.map(async (project) => {
@@ -104,6 +108,7 @@ const checks = [
   },
   {
     name: "Resume & CV metadata",
+    action: "Checking the resume link, PDF type and size…",
     run: async () => {
       const page = await getFile("/resume", "text/html");
       const html = new DOMParser().parseFromString(
@@ -281,9 +286,13 @@ function Checkout() {
   );
 }
 
+const pause = (ms: number) =>
+  new Promise<void>((resolve) => window.setTimeout(resolve, ms));
+
 export function QualityLab() {
   const [live, setLive] = useState(false);
   const [running, setRunning] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const [results, setResults] = useState<Result[]>([]);
   const section = useRef<HTMLElement>(null);
   const passed = results.filter((r) => r.ok).length;
@@ -294,7 +303,12 @@ export function QualityLab() {
     if (running) return;
     setRunning(true);
     setResults([]);
-    for (const check of checks) {
+    for (const [index, check] of checks.entries()) {
+      if (!section.current) return;
+      setActiveIndex(index);
+      // Keep fast checks readable without adding a full delay to slow requests.
+      const minimum = pause(1150);
+      await pause(100);
       let result: Result;
       try {
         result = { ok: true, detail: await check.run() };
@@ -305,7 +319,10 @@ export function QualityLab() {
             error instanceof Error ? error.message : "Could not complete check",
         };
       }
+      await minimum;
+      setActiveIndex(-1);
       setResults((previous) => [...previous, result]);
+      await pause(300);
     }
     setRunning(false);
   }
@@ -347,14 +364,41 @@ export function QualityLab() {
               <span className={styles.label}>This portfolio · Live checks</span>
               <h3 aria-live="polite">
                 {running
-                  ? "Testing…"
+                  ? "Check " +
+                    Math.max(1, activeIndex + 1, results.length) +
+                    " of " +
+                    checks.length
                   : results.length
                     ? passed + " of " + checks.length + " passed"
                     : "Run a check."}
               </h3>
-              <p>
-                Inspect this page and request the project pages and CV from your
-                browser. Results reflect this device and connection.
+              <div
+                className={styles.track}
+                role="progressbar"
+                aria-label="Checks completed"
+                aria-valuemin={0}
+                aria-valuemax={checks.length}
+                aria-valuenow={results.length}
+              >
+                <div
+                  style={{
+                    transform: "scaleX(" + results.length / checks.length + ")",
+                  }}
+                />
+              </div>
+              <p aria-live="polite">
+                {running
+                  ? activeIndex >= 0
+                    ? checks[activeIndex].action
+                    : results.length
+                      ? checks[results.length - 1].name +
+                        (results[results.length - 1].ok
+                          ? " passed."
+                          : " failed.")
+                      : "Starting checks…"
+                  : results.length
+                    ? "Results from this browser and connection. Run again to retest."
+                    : "Inspect this page and check the project pages and CV from your browser."}
               </p>
               <button
                 className={styles.run}
@@ -373,7 +417,7 @@ export function QualityLab() {
             <div className={styles.report}>
               {checks.map((check, i) => {
                 const result = results[i],
-                  active = running && results.length === i;
+                  active = activeIndex === i;
                 const Icon = result
                   ? result.ok
                     ? CheckCircle2
@@ -382,7 +426,11 @@ export function QualityLab() {
                     ? LoaderCircle
                     : Circle;
                 return (
-                  <div className={styles.check} key={check.name}>
+                  <div
+                    className={styles.check}
+                    data-active={active}
+                    key={check.name}
+                  >
                     <Icon
                       aria-label={
                         result
@@ -406,8 +454,10 @@ export function QualityLab() {
                     />
                     <div>
                       <b>{check.name}</b>
-                      <small>
-                        {result?.detail ?? (active ? "Checking…" : "Waiting")}
+                      <small
+                        key={result ? "done" : active ? "active" : "waiting"}
+                      >
+                        {result?.detail ?? (active ? check.action : "Waiting")}
                       </small>
                     </div>
                   </div>
