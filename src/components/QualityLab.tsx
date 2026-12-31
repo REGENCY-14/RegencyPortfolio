@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   Bug,
@@ -296,7 +296,40 @@ export function QualityLab() {
   const [results, setResults] = useState<Result[]>([]);
   const section = useRef<HTMLElement>(null);
   const passed = results.filter((r) => r.ok).length;
+  const follow = useRef(false);
+  const currentRow = useRef<HTMLDivElement>(null);
+  const summary = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!running) return;
+    function stopFollowing() {
+      follow.current = false;
+    }
+    window.addEventListener("touchmove", stopFollowing, { passive: true });
+    window.addEventListener("wheel", stopFollowing, { passive: true });
+    return () => {
+      window.removeEventListener("touchmove", stopFollowing);
+      window.removeEventListener("wheel", stopFollowing);
+    };
+  }, [running]);
+
+  useEffect(() => {
+    if (!live || !follow.current || !matchMedia("(max-width: 760px)").matches)
+      return;
+    // Hold the last row in place during the pause between checks.
+    if (running && activeIndex < 0) return;
+    const target = running ? currentRow.current : summary.current;
+    target?.scrollIntoView({
+      block: running ? "center" : "start",
+      behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+    if (!running) follow.current = false;
+  }, [activeIndex, live, running]);
+
   async function run() {
+    follow.current = true;
     setLive(true);
     section.current?.focus({ preventScroll: true });
     section.current?.scrollIntoView({ block: "start" });
@@ -322,7 +355,11 @@ export function QualityLab() {
       await minimum;
       setActiveIndex(-1);
       setResults((previous) => [...previous, result]);
-      await pause(300);
+      await pause(
+        index === checks.length - 1 && matchMedia("(max-width: 760px)").matches
+          ? 900
+          : 300,
+      );
     }
     setRunning(false);
   }
@@ -360,7 +397,7 @@ export function QualityLab() {
         </div>
         <div hidden={!live}>
           <div className={styles.grid}>
-            <div className={styles.overview}>
+            <div ref={summary} className={styles.overview}>
               <span className={styles.label}>This portfolio · Live checks</span>
               <h3 aria-live="polite">
                 {running
@@ -427,6 +464,7 @@ export function QualityLab() {
                     : Circle;
                 return (
                   <div
+                    ref={active ? currentRow : null}
                     className={styles.check}
                     data-active={active}
                     key={check.name}
