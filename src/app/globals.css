@@ -524,23 +524,17 @@ footer > a {
   letter-spacing: -0.04em;
 }
 .line span,
-summary:after {
+summary.line:after {
   color: var(--blue);
 }
 summary.line {
   font-size: clamp(18px, 2vw, 26px);
 }
-summary:after {
+summary.line:after {
   content: "+";
 }
-details[open] summary:after {
+details[open] summary.line:after {
   content: "−";
-}
-.chapters .tools {
-  margin: 24px 0 0;
-  max-width: none;
-  white-space: pre-wrap;
-  font-size: 16px;
 }
 footer {
   text-align: center;
@@ -1059,4 +1053,11 @@ html:has(#mobile-nav[open]) {
     gap: 10px;
     font-size: 14px;
   }
+}
+.experience-links {
+  display: flex;
+  justify-content: center;
+  gap: clamp(14px, 5vw, 60px);
+  color: var(--blue);
+  font-size: clamp(14px, 2vw, 18px);
 }

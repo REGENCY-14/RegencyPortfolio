@@ -5,7 +5,8 @@ import { useEffect } from "react";
 
 const targets = [
   ".showcase > *",
-  ".chapters section > :not(.trio)",
+  ".chapters section > :not(.trio, ol)",
+  "#career li",
   ".chapters .trio > *",
   ".case > :not(.stage)",
   "main > section:nth-of-type(2) > div > *",

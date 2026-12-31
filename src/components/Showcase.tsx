@@ -56,7 +56,7 @@ export function Showcase() {
       <div aria-live="polite">
         <h3>{project.name}</h3>
         <Link href={href} className="blue">
-          View case study ↗
+          Developer & QA views ↗
         </Link>
       </div>
       <div className="dock" role="group" aria-label="Choose a project">

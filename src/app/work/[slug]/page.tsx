@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Header } from "@/components/sections/Header";
 import { FooterCta } from "@/components/sections/FooterCta";
 
-import { DetailChecklist } from "@/components/ui/DetailChecklist";
+import { ProjectView } from "@/components/ProjectView";
 import { Button } from "@/components/ui/Button";
 
 import { Display } from "@/components/Display";
@@ -79,12 +79,7 @@ export default async function WorkDetailPage({ params }: WorkDetailPageProps) {
               ))}
             </div>
 
-            <p className="max-w-2xl text-lg leading-relaxed text-primary">
-              {project.overview}
-            </p>
-
-            <h2 className="mb-6 mt-12 font-display text-2xl">Highlights</h2>
-            <DetailChecklist items={project.highlights} />
+            <ProjectView project={project} />
 
             {review && (
               <blockquote>

@@ -12,7 +12,8 @@ import { ENGAGEMENTS } from "@/data/engagements";
 import { FAQ_ITEMS } from "@/data/faq";
 import { PROCESS_STEPS } from "@/data/process";
 import { STATS } from "@/data/stats";
-import { TOOLS } from "@/data/tools";
+import { Career } from "@/components/Career";
+import { TechStack } from "@/components/TechStack";
 
 function TypeLine({
   text,
@@ -85,6 +86,10 @@ export default function Home() {
         </section>
         <Showcase />
         <QualityLab />
+        <nav className="experience-links" aria-label="Explore experience">
+          <a href="#career">Career timeline ↓</a>
+          <a href="#stack">Tech stack ↓</a>
+        </nav>
         <div className="chapters">
           <section>
             <h2>By the numbers.</h2>
@@ -103,17 +108,8 @@ export default function Home() {
               ))}
             </div>
           </section>
-          <section id="current-role">
-            <h2>Beyond the screen.</h2>
-            <p>
-              Since November 2026, I’ve led marketing at TallyHub GH and set up
-              its point-of-sale system for shops in Ghana. The same system lets
-              staff take payments and track inventory as they sell.
-            </p>
-            <a className="blue" href="https://tallyhubgh.com/">
-              Visit TallyHub GH ↗
-            </a>
-          </section>
+          <Career />
+          <TechStack />
           <section id="services">
             <h2>What I do.</h2>
             {SERVICES.map((s) => (
@@ -122,7 +118,6 @@ export default function Home() {
                 <span>↗</span>
               </Link>
             ))}
-            <p className="tools">{TOOLS.join("   ·   ")}</p>
           </section>
           <section>
             <h2>How I work.</h2>
