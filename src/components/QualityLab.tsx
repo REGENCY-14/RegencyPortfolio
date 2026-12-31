@@ -197,6 +197,7 @@ function Checkout() {
   function repair(i: number) {
     if (i === 0) setQty(3);
     setFixed((old) => old.map((v, j) => v || j === i));
+    scrollToIssue(basket.current);
   }
   return (
     <div className={styles.grid}>
