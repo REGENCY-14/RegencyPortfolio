@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import {
   Atom,
   Layers,
@@ -93,12 +93,25 @@ const tools = [
 
 export function TechStack() {
   const [selected, select] = useState(0);
+  const details = useRef<HTMLDivElement>(null);
   const tool = tools[selected];
+
+  function showTool(index: number) {
+    select(index);
+    if (!window.matchMedia("(max-width: 900px)").matches) return;
+    details.current?.scrollIntoView({
+      block: "start",
+      behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches
+        ? "instant"
+        : "smooth",
+    });
+  }
+
   return (
     <section id="stack">
       <h2>My tech stack.</h2>
       <div className={styles.stack}>
-        <div className={styles.feature} aria-live="polite">
+        <div ref={details} className={styles.feature} aria-live="polite">
           <div key={tool.name}>
             <tool.icon size={58} strokeWidth={1.25} aria-hidden />
             <small>{tool.area}</small>
@@ -111,7 +124,7 @@ export function TechStack() {
             <button
               key={name}
               aria-pressed={selected === i}
-              onClick={() => select(i)}
+              onClick={() => showTool(i)}
             >
               <Icon size={25} strokeWidth={1.6} aria-hidden />
               {name}
